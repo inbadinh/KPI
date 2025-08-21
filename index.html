@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống KPI các Phòng ban</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .main-title {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+        }
+        
+        .departments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .department {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 6px solid;
+            transition: all 0.3s ease;
+        }
+        
+        .department:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .dept-accounting { border-left-color: #e74c3c; background: linear-gradient(135deg, #fff 0%, #ffe8e6 100%); }
+        .dept-design { border-left-color: #3498db; background: linear-gradient(135deg, #fff 0%, #e6f3ff 100%); }
+        .dept-print { border-left-color: #9b59b6; background: linear-gradient(135deg, #fff 0%, #f0e6ff 100%); }
+        .dept-processing { border-left-color: #1abc9c; background: linear-gradient(135deg, #fff 0%, #e6fff9 100%); }
+        .dept-delivery { border-left-color: #f39c12; background: linear-gradient(135deg, #fff 0%, #fff4e6 100%); }
+        
+        .dept-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 15px;
+        }
+        
+        .dept-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        
+        .dept-accounting .dept-icon { background: #e74c3c; }
+        .dept-design .dept-icon { background: #3498db; }
+        .dept-print .dept-icon { background: #9b59b6; }
+        .dept-processing .dept-icon { background: #1abc9c; }
+        .dept-delivery .dept-icon { background: #f39c12; }
+        
+        .dept-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            flex: 1;
+        }
+        
+        .kpi-categories {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .kpi-category {
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #ecf0f1;
+        }
+        
+        .category-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #34495e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .kpi-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .kpi-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .kpi-excellent { border-left-color: #27ae60; }
+        .kpi-good { border-left-color: #f39c12; }
+        .kpi-warning { border-left-color: #e74c3c; }
+        
+        .kpi-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .kpi-target {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .kpi-measurement {
+            font-size: 12px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+        
+        .performance-levels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .level {
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .level-excellent {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .level-good {
+            background: #fef9e7;
+            color: #f39c12;
+        }
+        
+        .level-warning {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        
+        .summary-section {
+            margin-top: 40px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .summary-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .summary-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .summary-item h4 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+        
+        .summary-item ul {
+            color: #5a6c7d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .departments-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .performance-levels {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="main-title">📊 HỆ THỐNG KPI PHÒNG BAN</h1>
+            <p class="subtitle">Chỉ số đánh giá hiệu suất cho ngành In ấn & Gia công</p>
+        </div>
+        
+        <div class="departments-grid">
+            <!-- PHÒNG KẾ TOÁN -->
+            <div class="department dept-accounting">
+                <div class="dept-header">
+                    <div class="dept-icon">📊</div>
+                    <div class="dept-title">PHÒNG KẾ TOÁN & ĐIỀU PHỐI</div>
+                </div>
+                
+                <div class="kpi-categories">
+                    <div class="kpi-category">
+                        <div class="category-title">🎯 KPI Dịch vụ khách hàng</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Thời gian phản hồi</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 15 phút</div>
+                                <div class="kpi-measurement">Đo: Thời gian từ nhận tin đến trả lời</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Tỷ lệ hài lòng khách hàng</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 95%</div>
+                                <div class="kpi-measurement">Đo: Khảo sát định kỳ</div>
+                            </div>
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tỷ lệ đơn hàng được xử lý đúng hạn</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 98%</div>
+                                <div class="kpi-measurement">Đo: Số đơn đúng hạn/tổng đơn</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-category">
+                        <div class="category-title">💰 KPI Tài chính</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ thu hồi công nợ</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 95%</div>
+                                <div class="kpi-measurement">Đo: Tiền thu/tổng phải thu trong tháng</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian xuất hóa đơn</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 24h sau giao hàng</div>
+                                <div class="kpi-measurement">Đo: Thời gian từ giao đến xuất HĐ</div>
+                            </div>
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Độ chính xác báo cáo</div>
+                                <div class="kpi-target">Mục tiêu: 100%</div>
+                                <div class="kpi-measurement">Đo: Số báo cáo sai/tổng báo cáo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHÒNG THIẾT KẾ -->
+            <div class="department dept-design">
+                <div class="dept-header">
+                    <div class="dept-icon">🎨</div>
+                    <div class="dept-title">PHÒNG THIẾT KẾ</div>
+                </div>
+                
+                <div class="kpi-categories">
+                    <div class="kpi-category">
+                        <div class="category-title">⏱️ KPI Thời gian</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Thời gian thiết kế</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 30 phút/thiết kế</div>
+                                <div class="kpi-measurement">Đo: Giờ từ nhận đến gửi mẫu</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian sửa đổi</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 1h/lần sửa</div>
+                                <div class="kpi-measurement">Đo: Thời gian chỉnh sửa theo yêu cầu</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ đúng deadline</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 95%</div>
+                                <div class="kpi-measurement">Đo: Thiết kế đúng hạn/tổng thiết kế</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-category">
+                        <div class="category-title">🎯 KPI Chất lượng</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tỷ lệ duyệt lần đầu</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 80%</div>
+                                <div class="kpi-measurement">Đo: Thiết kế duyệt ngay/tổng thiết kế</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ lỗi file in</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 2%</div>
+                                <div class="kpi-measurement">Đo: File lỗi/tổng file gửi in</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Số lần sửa trung bình</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 2 lần</div>
+                                <div class="kpi-measurement">Đo: Tổng lần sửa/số thiết kế</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHÒNG IN -->
+            <div class="department dept-print">
+                <div class="dept-header">
+                    <div class="dept-icon">🖨️</div>
+                    <div class="dept-title">PHÒNG IN</div>
+                </div>
+                
+                <div class="kpi-categories">
+                    <div class="kpi-category">
+                        <div class="category-title">⚡ KPI Sản xuất</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tốc độ in trung bình</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 1000 tờ A4/giờ</div>
+                                <div class="kpi-measurement">Đo: Tổng tờ in/tổng giờ làm việc</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian chuẩn bị máy</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 15 phút</div>
+                                <div class="kpi-measurement">Đo: Thời gian setup từng đơn</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ đúng deadline</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 98%</div>
+                                <div class="kpi-measurement">Đo: Đơn in đúng hạn/tổng đơn</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-category">
+                        <div class="category-title">🔧 KPI Chất lượng & Máy móc</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tỷ lệ lỗi in</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 1%</div>
+                                <div class="kpi-measurement">Đo: Tờ lỗi/tổng tờ in</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian hoạt động máy</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 85%</div>
+                                <div class="kpi-measurement">Đo: Giờ máy chạy/tổng giờ làm việc</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Độ chính xác màu sắc</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 95%</div>
+                                <div class="kpi-measurement">Đo: Đánh giá mẫu màu/tổng mẫu</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PHÒNG GIA CÔNG -->
+            <div class="department dept-processing">
+                <div class="dept-header">
+                    <div class="dept-icon">⚙️</div>
+                    <div class="dept-title">PHÒNG GIA CÔNG</div>
+                </div>
+                
+                <div class="kpi-categories">
+                    <div class="kpi-category">
+                        <div class="category-title">🎯 KPI Hiệu suất</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tốc độ gia công</div>
+                                <div class="kpi-target">Mục tiêu: Theo định mức</div>
+                                <div class="kpi-measurement">Đo: SP hoàn thành/giờ</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian chuyển đổi</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 10 phút</div>
+                                <div class="kpi-measurement">Đo: Thời gian đổi loại gia công</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ hoàn thành đúng hạn</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 97%</div>
+                                <div class="kpi-measurement">Đo: Đơn đúng hạn/tổng đơn</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-category">
+                        <div class="category-title">✅ KPI Chất lượng</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tỷ lệ sản phẩm đạt chuẩn</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 98%</div>
+                                <div class="kpi-measurement">Đo: SP đạt/tổng SP gia công</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ hao hụt nguyên liệu</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 3%</div>
+                                <div class="kpi-measurement">Đo: Nguyên liệu hỏng/tổng NL</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Số lượng đóng gói chính xác</div>
+                                <div class="kpi-target">Mục tiêu: 100%</div>
+                                <div class="kpi-measurement">Đo: Kiểm đếm ngẫu nhiên</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- BỘ PHẬN GIAO NHẬN -->
+            <div class="department dept-delivery">
+                <div class="dept-header">
+                    <div class="dept-icon">🚚</div>
+                    <div class="dept-title">BỘ PHẬN GIAO NHẬN</div>
+                </div>
+                
+                <div class="kpi-categories">
+                    <div class="kpi-category">
+                        <div class="category-title">🎯 KPI Giao hàng</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tỷ lệ giao đúng hạn</div>
+                                <div class="kpi-target">Mục tiêu: ≥ 98%</div>
+                                <div class="kpi-measurement">Đo: Đơn giao đúng hạn/tổng đơn</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian chuẩn bị hàng</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 30 phút</div>
+                                <div class="kpi-measurement">Đo: Thời gian từ nhận đến sẵn sàng</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Độ chính xác đơn hàng</div>
+                                <div class="kpi-target">Mục tiêu: 100%</div>
+                                <div class="kpi-measurement">Đo: Đơn đúng/tổng đơn giao</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="kpi-category">
+                        <div class="category-title">📋 KPI Quản lý</div>
+                        <div class="kpi-grid">
+                            <div class="kpi-item kpi-excellent">
+                                <div class="kpi-name">Tỷ lệ lấy được ký nhận</div>
+                                <div class="kpi-target">Mục tiêu: 100%</div>
+                                <div class="kpi-measurement">Đo: Ký nhận thu được/tổng đơn</div>
+                            </div>
+                            <div class="kpi-item kpi-good">
+                                <div class="kpi-name">Thời gian cập nhật trạng thái</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 15 phút</div>
+                                <div class="kpi-measurement">Đo: Từ giao đến cập nhật hệ thống</div>
+                            </div>
+                            <div class="kpi-item kpi-warning">
+                                <div class="kpi-name">Tỷ lệ khiếu nại giao hàng</div>
+                                <div class="kpi-target">Mục tiêu: ≤ 1%</div>
+                                <div class="kpi-measurement">Đo: Khiếu nại/tổng đơn giao</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- BẢNG PHÂN LOẠI HIỆU SUẤT -->
+        <div class="summary-section">
+            <h2 class="summary-title">📈 BẢNG PHÂN LOẠI HIỆU SUẤT</h2>
+            <div class="performance-levels">
+                <div class="level level-excellent">
+                    <div>🏆 XUẤT SẮC</div>
+                    <div>≥ 95% KPI đạt mục tiêu</div>
+                </div>
+                <div class="level level-good">
+                    <div>👍 TỐT</div>
+                    <div>80-94% KPI đạt mục tiêu</div>
+                </div>
+                <div class="level level-warning">
+                    <div>⚠️ CẦN CẢI THIỆN</div>
+                    <div>< 80% KPI đạt mục tiêu</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- HƯỚNG DẪN THỰC HIỆN -->
+        <div class="summary-section">
+            <h2 class="summary-title">💡 HƯỚNG DẪN THỰC HIỆN KPI</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>📊 Thu thập dữ liệu</h4>
+                    <ul>
+                        <li>Sử dụng hệ thống CRM/ERP để tracking</li>
+                        <li>Thiết lập báo cáo tự động hàng ngày</li>
+                        <li>Đo lường bằng công cụ thời gian thực</li>
+                        <li>Lưu trữ dữ liệu để phân tích xu hướng</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>🎯 Đánh giá & Phản hồi</h4>
+                    <ul>
+                        <li>Review KPI hàng tuần với từng phòng ban</li>
+                        <li>Phân tích nguyên nhân khi không đạt mục tiêu</li>
+                        <li>Đề xuất giải pháp cải thiện cụ thể</li>
+                        <li>Khen thưởng khi vượt mục tiêu</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>🔧 Cải thiện liên tục</h4>
+                    <ul>
+                        <li>Điều chỉnh mục tiêu KPI theo thực tế</li>
+                        <li>Đào tạo kỹ năng cho nhân viên</li>
+                        <li>Đầu tư thiết bị, công nghệ hỗ trợ</li>
+                        <li>Tối ưu hóa quy trình làm việc</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>💰 Liên kết với thưởng phạt</h4>
+                    <ul>
+                        <li>KPI đạt 100%: Thưởng cơ bản</li>
+                        <li>KPI đạt 105%: Thưởng khuyến khích</li>
+                        <li>KPI dưới 80%: Đào tạo lại</li>
+                        <li>Xem xét tăng lương dựa trên KPI năm</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CHỈ SỐ TỔNG HỢP CÔNG TY -->
+        <div class="summary-section">
+            <h2 class="summary-title">🏢 CHỈ SỐ TỔNG HỢP CÔNG TY</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>📈 KPI Kinh doanh tổng thể</h4>
+                    <ul>
+                        <li><strong>Doanh thu tháng:</strong> Theo kế hoạch đã đề ra</li>
+                        <li><strong>Số đơn hàng hoàn thành:</strong> ≥ 95% đơn trong tháng</li>
+                        <li><strong>Tỷ lệ khách hàng quay lại:</strong> ≥ 70%</li>
+                        <li><strong>Thời gian hoàn thành trung bình:</strong> ≤ 3 ngày</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>⚡ KPI Hiệu quả vận hành</h4>
+                    <ul>
+                        <li><strong>Tỷ lệ đơn hàng đúng hạn:</strong> ≥ 96%</li>
+                        <li><strong>Tỷ lệ lỗi toàn quy trình:</strong> ≤ 2%</li>
+                        <li><strong>Chi phí vận hành/doanh thu:</strong> ≤ 60%</li>
+                        <li><strong>Năng suất nhân viên:</strong> Tăng 5% mỗi quý</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>👥 KPI Nhân sự</h4>
+                    <ul>
+                        <li><strong>Tỷ lệ nhân viên đạt KPI:</strong> ≥ 80%</li>
+                        <li><strong>Tỷ lệ nghỉ việc:</strong> ≤ 10%/năm</li>
+                        <li><strong>Điểm hài lòng nhân viên:</strong> ≥ 8/10</li>
+                        <li><strong>Số giờ đào tạo/nhân viên:</strong> ≥ 20h/năm</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>🔧 KPI Chất lượng & An toàn</h4>
+                    <ul>
+                        <li><strong>Tỷ lệ khiếu nại khách hàng:</strong> ≤ 1%</li>
+                        <li><strong>Số vụ tai nạn lao động:</strong> 0 vụ/năm</li>
+                        <li><strong>Tỷ lệ tuân thủ quy trình:</strong> 100%</li>
+                        <li><strong>Điểm audit chất lượng:</strong> ≥ 95/100</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LỊCH ĐÁNH GIÁ KPI -->
+        <div class="summary-section">
+            <h2 class="summary-title">📅 LỊCH ĐÁNH GIÁ & BÁO CÁO KPI</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>📊 Báo cáo hàng ngày</h4>
+                    <ul>
+                        <li>Số đơn hàng tiếp nhận</li>
+                        <li>Số đơn hoàn thành</li>
+                        <li>Tỷ lệ đúng hạn trong ngày</li>
+                        <li>Các vấn đề phát sinh</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>📈 Review hàng tuần</h4>
+                    <ul>
+                        <li>Họp đánh giá KPI từng phòng ban</li>
+                        <li>Phân tích xu hướng và nguyên nhân</li>
+                        <li>Đề xuất giải pháp khắc phục</li>
+                        <li>Kế hoạch cải thiện tuần tới</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>🎯 Đánh giá hàng tháng</h4>
+                    <ul>
+                        <li>Tổng kết KPI tất cả phòng ban</li>
+                        <li>So sánh với mục tiêu tháng</li>
+                        <li>Xếp hạng hiệu suất nhân viên</li>
+                        <li>Thưởng phạt theo kết quả</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>🏆 Review hàng quý & năm</h4>
+                    <ul>
+                        <li>Đánh giá tổng thể hiệu suất</li>
+                        <li>Điều chỉnh mục tiêu KPI</li>
+                        <li>Kế hoạch phát triển nhân viên</li>
+                        <li>Đầu tư cải thiện quy trình</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CÔNG CỤ HỖ TRỢ -->
+        <div class="summary-section">
+            <h2 class="summary-title">🛠️ CÔNG CỤ HỖ TRỢ THEO DÕI KPI</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>📱 Phần mềm quản lý</h4>
+                    <ul>
+                        <li><strong>CRM:</strong> Quản lý khách hàng & đơn hàng</li>
+                        <li><strong>ERP:</strong> Tích hợp toàn bộ quy trình</li>
+                        <li><strong>Time tracking:</strong> Theo dõi thời gian thực hiện</li>
+                        <li><strong>Dashboard:</strong> Hiển thị KPI real-time</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>📊 Báo cáo tự động</h4>
+                    <ul>
+                        <li>Dashboard hiển thị KPI theo thời gian thực</li>
+                        <li>Email báo cáo tự động hàng ngày</li>
+                        <li>Cảnh báo khi KPI dưới ngưỡng</li>
+                        <li>Biểu đồ xu hướng theo tuần/tháng</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4>🎯 Công cụ đo lường</h4>
+                    <ul>
+                        <li><strong>Timer:</strong> Đo thời gian thực hiện công việc</li>
+                        <li><strong>Checklist:</strong> Kiểm tra chất lượng</li>
+                        <li><strong>Survey:</strong> Khảo sát hài lòng khách hàng</li>
+                        <li><strong>QR Code:</strong> Tracking nhanh trạng thái đơn</li>
+                    </ul>
+                </div>
+                <div class="summary-item">
+                    <h4">💡 Phương pháp cải thiện</h4>
+                    <ul>
+                        <li><strong>5S:</strong> Sắp xếp, sạch sẽ, standardize</li>
+                        <li><strong>Kaizen:</strong> Cải tiến liên tục từng ngày</li>
+                        <li><strong>Lean:</strong> Loại bỏ lãng phí trong quy trình</li>
+                        <li><strong>Benchmarking:</strong> So sánh với đối thủ</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
